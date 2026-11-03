@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+_work/
+Sounds Ripped/
+Research/
+Games need ripped/
+*.apk
+*.xapk

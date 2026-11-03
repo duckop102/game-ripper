@@ -1,0 +1,55 @@
+---
+name: game-ripper
+description: Rip a mobile Unity game (APK/XAPK) in C:\Claude\Asset Ripper — extract sounds (SFX/Music) by default, or do a full teardown of game logic, mechanics, configs and levels into an Artifact, decompiling IL2CPP method bodies with REA when formulas are needed. Also finds and downloads the APK by game name. Use when the user says "đục/rip game", gives a game name or APK, or asks for sounds, logic, formulas, mechanics or levels from a game.
+---
+
+# Game Ripper
+
+Root: `C:\Claude\Asset Ripper\`. Tools already installed there:
+- `AssetRipper\AssetRipper.GUI.Free.exe` (2.0.0) — run `--headless --port 5123`; API `POST /LoadFolder` (form field `Path`), `/Export/PrimaryContent`, `/Export/UnityProject`, `/Reset`.
+- `Tools\Cpp2IL.exe` — IL2CPP structure dump.
+- `Tools\venv` — Python with UnityPy + pyyaml (create via `scripts\setup.ps1`, prints the python path).
+- REA MCP (`rea`) + Ghidra in WSL `Ubuntu-24.04` — decompiles IL2CPP method bodies. Recipe: [references/code-deep-dive.md](references/code-deep-dive.md).
+- Scripts in this skill's `scripts\`: `merge_xapk.py`, `extract_audio.py`, `il2cpp_strings.py`, `unity_yaml.py`, `il2cpp_symbols.py` (RVA → C# name map), `ghidra_snapshot.sh` (runs in WSL).
+
+## Modes
+Pick from the request. **Sound** is the default and always done. **Teardown** (logic, mechanics, levels, configs) only when asked ("logic", "mechanics", "chi tiết", "công thức"), and it also includes the sound. Teardown on an IL2CPP build includes the **code deep-dive** whenever a rule needs a method body (formula, reward, difficulty, ad timing).
+
+## 0. Get the APK
+- User dropped it in `Games need ripped\` → use it.
+- Only a name given → find the package: `curl -sL -A "<browser UA>" "https://play.google.com/store/search?q=<name>&c=apps"`, grep `details?id=`, then confirm the exact title from the details page `og:title` (similar names exist; match the exact title/developer).
+- Download: `curl -L -A "<browser UA>" -o "Games need ripped\<name>.xapk" "https://d.apkpure.com/b/XAPK/<package>?version=latest"`. PowerShell Invoke-WebRequest gets 403. Check the file is a zip and `manifest.json` has the right `package_name`/`name` (a Cloudflare HTML page can land in the file). If the user asked for a link, give the APKPure page `https://apkpure.com/<slug>/<package>`.
+
+## 1. Merge
+`python -I scripts\merge_xapk.py "<file>" "Games need ripped\_work\merged"` — merges base + config.* + asset packs (`UnityDataAssetPack`) into ONE folder (AssetRipper finds nothing in raw split APKs). Last output line is JSON with `package`, `name`, `version`. Folder/file names always use `<Game> v<version>` (strip `™:!` etc.).
+
+## 2. Sounds
+1. Try UnityPy first (fast): `<venv python> -I scripts\extract_audio.py "<merged>" "Sounds Ripped\<Game> v<ver>"` → writes `SFX\` and `Music\`, dedupes by SHA1, checks OggS/RIFF headers.
+2. If it prints `FAIL ... FORMAT / INVALID PARAM` (seen on Unity 6000.0–6000.3 `data.unity3d`), the missing clips need AssetRipper: start headless, `/LoadFolder`, `/Export/PrimaryContent`, collect `Assets\AudioClip\*.ogg|wav`, then dedupe and sort the same way. Don't mix: clips already written stay; add only new hashes.
+3. AssetRipper fails on Unity 6000.6+ ("Unsupported file generation 23") → UnityPy only.
+4. Sorting: music-like names (music, bgm, bg_, loop, theme, ambient) or ogg >500 KB / wav >5 MB → `Music`; everything else `SFX`. Re-check names that look misplaced.
+5. Sanity: compare the written count with the AudioClip count; confirm no FMOD/Wwise banks or remote audio (`.bank`, `Addressables` URLs). The user asks "only N sounds?" if the count is low — be ready to explain (duplicates, small games).
+6. Report: clip counts per folder and where saved.
+
+## 3. Teardown (only when asked)
+0. IL2CPP build (`lib\<abi>\libil2cpp.so` + `global-metadata.dat`; prefer `arm64-v8a` when present) → check the REA snapshot now and, if missing, hand the user the snapshot command (code-deep-dive §1) before anything else; it runs 1–2 h in parallel with steps 1–4.
+1. AssetRipper `/Export/UnityProject` on the merged folder → ScriptableObjects, level assets, configs with real values (use `scripts\unity_yaml.py`: `load()` + `ints()`; Unity stores `List<int>` as hex little-endian strings like `000000000500000013000000` = [0,5,19]).
+2. Code, if the build is IL2CPP (`libil2cpp.so` + `global-metadata.dat`): 
+   Cpp2IL with `--use-processor attributeinjector` (command in code-deep-dive §2), then build `il2cpp-methods.tsv`. This gives structure (classes, fields, enums, consts, signatures, RVAs), never bodies. Mono builds: decompile `Assembly-CSharp.dll` instead and skip REA.
+3. Strings: `python -I scripts\il2cpp_strings.py global-metadata.dat strings.txt` — log messages and keys often state the rules outright.
+4. Analyze: parse all levels/configs into JSON and compute progression (difficulty curve, first level each mechanic appears, counts). Validate each hypothesis against data before writing it down.
+4b. Code deep-dive (IL2CPP, once the snapshot exists): for every open rule that data and strings can't settle, decompile the responsible methods per [references/code-deep-dive.md](references/code-deep-dive.md) §3–5. If the snapshot isn't ready yet, publish with those items in "Chưa biết" marked "chờ snapshot" and fill them in a republish.
+5. Output: a single HTML Artifact (load the `artifact-design` skill first). Every claim carries one badge: **Đo được** (read directly from data), **Từ code** (class/const/log string), **Suy luận** (inferred). End with a "Chưa biết" section: remote-config values, ad frequency, formulas hidden in method bodies — with how to fill each gap. Artifacts are private until the user shares.
+6. Keep a compact `Research\<Game> v<ver>\` (code dump, key configs, levels JSON, strings; a few MB). Mention the user can delete it.
+
+## 4. Finish (always)
+- Rename the source to `done - <Game> v<version>.xapk` (version from manifest `version_name`).
+- Delete `Games need ripped\_work`. If deletion is blocked, a shell's cwd is inside it: `cd` out first, then `Remove-Item -Recurse -Force`. Verify with `Test-Path`.
+- Stop any headless AssetRipper process you started; `close_binary` any REA session.
+- Don't touch loose files in the root (user's own `.ogg` files).
+- Reply in Vietnamese: counts, folder paths, artifact link (if any), and honest limits.
+
+## Gotchas
+- Wrong game by similar name: verify exact title and package before ripping.
+- Never claim a mechanic's formula from a name alone; label it Suy luận.
+- Work in `_work` or the scratchpad, not next to scripts; run Python with `-I` on untrusted downloaded content.

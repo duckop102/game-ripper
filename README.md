@@ -4,10 +4,10 @@
 
 <br/>
 
-![Claude Code](https://img.shields.io/badge/Claude%20Code-skill-7c3aed?style=for-the-badge)
-![Platform](https://img.shields.io/badge/Windows-%2B%20WSL2-0ea5e9?style=for-the-badge)
-![Engine](https://img.shields.io/badge/Unity-Mono%20%7C%20IL2CPP-111827?style=for-the-badge)
-![Python](https://img.shields.io/badge/Python-UnityPy-34d399?style=for-the-badge)
+![Claude Code](https://img.shields.io/badge/Claude%20Code-skill-e8481c?style=flat-square)
+![Platform](https://img.shields.io/badge/Windows-%2B%20WSL2-161616?style=flat-square)
+![Engine](https://img.shields.io/badge/Unity-Mono%20%7C%20IL2CPP-161616?style=flat-square)
+![Python](https://img.shields.io/badge/Python-UnityPy-161616?style=flat-square)
 
 **Give Claude a game name or an APK. Get the sounds, and when you ask for more, the rules, levels and formulas.**
 

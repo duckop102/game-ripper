@@ -11,8 +11,10 @@ Slug = lowercase game name with dashes (`buzzy-bus`). Check: `wsl -d Ubuntu-24.0
 Missing → at the very start of teardown, hand the user this command for **their own terminal**, then carry on with configs and levels while it runs:
 
 ```
-wsl -d Ubuntu-24.04 -u root bash /mnt/c/Users/<you>/.claude/skills/game-ripper/scripts/ghidra_snapshot.sh <slug> "/mnt/c/Claude/Asset Ripper/Games need ripped/_work/merged/lib/<abi>/libil2cpp.so"
+wsl -d Ubuntu-24.04 -u root bash /mnt/c/Users/<user>/.claude/skills/game-ripper/scripts/ghidra_snapshot.sh <slug> "/mnt/c/Claude/Asset Ripper/Games need ripped/_work/merged/lib/<abi>/libil2cpp.so"
 ```
+
+Replace `<user>` with the Windows user name (`echo $USERNAME`) before handing the command over.
 
 Launching it from a Claude Code shell gets it reaped under host memory pressure (16 GB host, Unity/Figma/Chrome open; it died at 36 min once). The script copies the `.so` into `/root/targets/<slug>/`, so deleting `_work` afterwards is safe. Done = the user's terminal prints `exit=0` and the snapshot file exists.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-time Ghidra analysis of a game's libil2cpp.so into a snapshot REA reloads in seconds.
 # Run as root in WSL Ubuntu-24.04, from the user's own terminal (takes 1-2 h, several GB RAM):
-#   wsl -d Ubuntu-24.04 -u root bash /mnt/c/Users/<you>/.claude/skills/game-ripper/scripts/ghidra_snapshot.sh <slug> <libil2cpp.so as /mnt/c/... path>
+#   wsl -d Ubuntu-24.04 -u root bash /mnt/c/Users/<user>/.claude/skills/game-ripper/scripts/ghidra_snapshot.sh <slug> <libil2cpp.so as /mnt/c/... path>
 set -euo pipefail
 slug=$1 src=$2
 dir=/root/targets/$slug

@@ -5,6 +5,7 @@
 <br/>
 
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-skill-e8481c?style=flat-square)
+![Version](https://img.shields.io/github/v/release/duckop102/game-ripper-skill?style=flat-square&color=161616&label=release)
 ![Platform](https://img.shields.io/badge/Windows-%2B%20WSL2-161616?style=flat-square)
 ![Engine](https://img.shields.io/badge/Unity-Mono%20%7C%20IL2CPP-161616?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-UnityPy-161616?style=flat-square)
@@ -26,6 +27,7 @@
 | 🎧 **Extracts every sound** | SFX and music, de-duplicated by SHA-1, header-checked, sorted into `SFX/` and `Music/`. |
 | 🧩 **Rebuilds the project** | Exports ScriptableObjects, level data and configs with their real values. |
 | 🧠 **Reads the code** | On IL2CPP builds, dumps the class structure and decompiles method bodies when a formula or reward rule matters. |
+| 🆘 **Unblocks itself** | After two failed approaches it searches Awesome-REA by engine, version or exact error, then records the fix for next time. |
 | 📊 **Reports with proof** | A single HTML artifact where every claim carries an evidence label, ending with an honest "unknown" section. |
 
 <br/>
@@ -67,9 +69,9 @@ flowchart LR
 
 ### 1. Install the skill
 
-```powershell
-git clone https://github.com/<your-account>/game-ripper.git
-Copy-Item -Recurse .\game-ripper\skills\game-ripper "$HOME\.claude\skills\game-ripper"
+```bash
+gh auth login && gh auth setup-git          # private repo
+git clone https://github.com/duckop102/game-ripper-skill.git ~/.claude/skills/game-ripper
 ```
 
 ### 2. Prepare the toolbox (one time)
@@ -117,22 +119,20 @@ Every report closes with an **Unknowns** section: remote-config values, ad frequ
 
 ```text
 game-ripper/
-├── README.md
+├── SKILL.md                    # the skill Claude loads
+├── references/
+│   └── code-deep-dive.md       # IL2CPP decompile recipe
+├── scripts/
+│   ├── merge_xapk.py           # base + splits + asset packs → one folder
+│   ├── extract_audio.py        # UnityPy audio export, dedupe, sort
+│   ├── unity_yaml.py           # read Unity YAML and packed int lists
+│   ├── il2cpp_strings.py       # strings from global-metadata.dat
+│   ├── il2cpp_symbols.py       # RVA → C# method name map
+│   ├── ghidra_snapshot.sh      # headless Ghidra snapshot (WSL)
+│   └── setup.ps1               # one-time Python venv
 ├── assets/
 │   └── banner.svg
-└── skills/
-    └── game-ripper/
-        ├── SKILL.md                    # the skill Claude loads
-        ├── references/
-        │   └── code-deep-dive.md       # IL2CPP decompile recipe
-        └── scripts/
-            ├── merge_xapk.py           # base + splits + asset packs → one folder
-            ├── extract_audio.py        # UnityPy audio export, dedupe, sort
-            ├── unity_yaml.py           # read Unity YAML and packed int lists
-            ├── il2cpp_strings.py       # strings from global-metadata.dat
-            ├── il2cpp_symbols.py       # RVA → C# method name map
-            ├── ghidra_snapshot.sh      # headless Ghidra snapshot (WSL)
-            └── setup.ps1               # one-time Python venv
+└── CHANGELOG.md
 ```
 
 <br/>
@@ -143,6 +143,12 @@ game-ripper/
 - AssetRipper does not support Unity 6000.6 and newer; those builds are UnityPy only.
 - Games that stream audio from a server, or ship FMOD/Wwise banks, will yield fewer clips than the game plays.
 - Method-body decompilation needs a Ghidra snapshot, which can take an hour or more per game. Run it in your own terminal, not inside a short-lived agent shell.
+
+<br/>
+
+## 📝 Changelog
+
+Versions follow [SemVer](https://semver.org); see [CHANGELOG.md](CHANGELOG.md). Personal toolkit, not licensed for reuse.
 
 <br/>
 

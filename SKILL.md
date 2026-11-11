@@ -49,6 +49,12 @@ Pick from the request. **Sound** is the default and always done. **Teardown** (l
 - Don't touch loose files in the root (user's own `.ogg` files).
 - Reply in Vietnamese: counts, folder paths, artifact link (if any), and honest limits.
 
+## When stuck (do this on your own, don't wait for the user)
+If a step fails twice with different approaches, or a tool errors on an unfamiliar format/engine/version (e.g. AssetRipper "Unsupported file generation", encrypted `global-metadata.dat`, FMOD/Wwise banks, non-Unity engine), stop guessing and consult Awesome-REA before trying a third time:
+- Search `https://awesomerea.org/api/` (JSON) or `gh api repos/reacher-z/Awesome-REA/contents/...`, or the site search, by engine, Unity version or the exact error text. Prefer the Game section's cases over tool lists. Don't clone the repo and don't load `llms-full.txt` whole (too big).
+- Check a candidate tool is still maintained (recent commits) and its licence before installing; download into its own new folder, not next to the scripts.
+- When something works, add a one-line "symptom → fix/tool" to `references/` so the next rip skips the search. If nothing works, say so in "Chưa biết" with what was tried.
+
 ## Gotchas
 - Wrong game by similar name: verify exact title and package before ripping.
 - Never claim a mechanic's formula from a name alone; label it Suy luận.

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="Game Ripper" width="100%"/>
+<img src="assets/banner.jpg" alt="Game Ripper" width="100%"/>
 
 <br/>
 
@@ -131,7 +131,7 @@ game-ripper/
 │   ├── ghidra_snapshot.sh      # headless Ghidra snapshot (WSL)
 │   └── setup.ps1               # one-time Python venv
 ├── assets/
-│   └── banner.svg
+│   └── banner.jpg
 └── CHANGELOG.md
 ```
 
@@ -158,5 +158,5 @@ This is a research and learning tool. Game assets, code and audio belong to thei
 
 <div align="center">
 <br/>
-<sub>Built for <a href="https://claude.com/claude-code">Claude Code</a></sub>
+<sub>Built for <a href="https://claude.com/claude-code">Claude Code</a> · Banner photo by <a href="https://unsplash.com/@neeqolah">Neeqolah Creative Works</a> on <a href="https://unsplash.com/photos/a-computer-generated-image-of-a-sun-setting-in-the-distance-Tn5gnXGI3hI">Unsplash</a></sub>
 </div>

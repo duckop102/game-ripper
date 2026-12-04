@@ -1,42 +1,47 @@
-# Code deep-dive: IL2CPP method bodies with REA + Ghidra
+# Code deep-dive: IL2CPP method bodies with plain Ghidra
 
-Cpp2IL gives structure only (classes, fields, signatures, RVAs); the bodies, i.e. the formulas, live as ARM machine code in `libil2cpp.so`. REA decompiles them through Ghidra, which runs inside WSL `Ubuntu-24.04` (Windows Ghidra cannot load an ARM ELF). The `rea` MCP server is already registered against WSL, so every path you pass it is a Linux path: `/root/targets/...` or `/mnt/c/...`.
+Cpp2IL gives structure only (classes, fields, signatures, RVAs); the bodies, i.e. the formulas, live as ARM machine code in `libil2cpp.so`. Linux Ghidra in WSL `Ubuntu-24.04` (`/opt/ghidra_12.1.4_PUBLIC`, JDK 21) decompiles them; Windows Ghidra cannot load an ARM ELF.
 
-If REA tools are missing or a call fails on registration/provider, read the `reverse-engineer-anything` skill's `references/connection-and-recovery.md`; the WSL launch line is in memory note `rea-wsl-setup`.
+Default path (leanrea style): `scripts/ghidra_decomp.sh` drives Ghidra headless directly. No MCP, no auto-analysis, no snapshot to wait for. First call per game imports the `.so` in about 45 s (116 MB Tangle Fest `.so`); later calls reuse the saved project and take about 5 s.
 
-## 1. Snapshot (start first, it is the long pole)
-
-Slug = lowercase game name with dashes (`buzzy-bus`). Check: `wsl -d Ubuntu-24.04 -u root test -s /root/targets/<slug>/libil2cpp.rea-snapshot && echo ok`.
-
-Missing → at the very start of teardown, hand the user this command for **their own terminal**, then carry on with configs and levels while it runs:
-
-```
-wsl -d Ubuntu-24.04 -u root bash /mnt/c/Users/<user>/.claude/skills/game-ripper/scripts/ghidra_snapshot.sh <slug> "/mnt/c/Claude/Asset Ripper/Games need ripped/_work/merged/lib/<abi>/libil2cpp.so"
-```
-
-Replace `<user>` with the Windows user name (`echo $USERNAME`) before handing the command over.
-
-Launching it from a Claude Code shell gets it reaped under host memory pressure (16 GB host, Unity/Figma/Chrome open; it died at 36 min once). The script copies the `.so` into `/root/targets/<slug>/`, so deleting `_work` afterwards is safe. Done = the user's terminal prints `exit=0` and the snapshot file exists.
-
-## 2. Name map
+## 1. Name map (needed first)
 
 Cpp2IL with RVAs (about 20 s):
 `Tools\Cpp2IL.exe --force-binary-path <so> --force-metadata-path <global-metadata.dat> --force-unity-version <ver> --use-processor attributeinjector --output-as diffable-cs --output-to <scratch>\cpp2il`
 then `python -I scripts\il2cpp_symbols.py build <scratch>\cpp2il\DiffableCs "Research\<Game> v<ver>\il2cpp-methods.tsv"`.
-Each row: `RVA<TAB>Namespace.Type$$Method<TAB>Assembly`. Find targets by grepping the TSV (`CoinProvider\$\$Get`). Field offsets come from `[FieldOffset(Offset = "0x8")]` in the same DiffableCs file, which turns `*(param_1 + 8)` into `_service`.
+Each row: `RVA<TAB>Namespace.Type$$Method<TAB>Assembly`. Cpp2IL's "RVA" is the file offset in the `.so`; the script maps it through the ELF load headers, so no image base is needed. Field offsets come from `[FieldOffset(Offset = "0x8")]` in the same DiffableCs file, which turns `*(param_1 + 8)` into `_service`.
 
-## 3. Open and pin the image base
+## 2. Decompile
 
-`open_binary` with path `/root/targets/<slug>/libil2cpp.so`, `snapshot_path` `/root/targets/<slug>/libil2cpp.rea-snapshot`, provider `ghidra`.
-Address in Ghidra = image base + RVA. The base is not yet verified for this setup (Ghidra commonly rebases ELF `.so` to `0x10000` for 32-bit, `0x100000` for 64-bit): read it from `list_segments`, then decompile one short known method (an 8-byte `.ctor` or a getter) at base + RVA and confirm the function starts there with matching size. Write the confirmed base into `Research\<Game> v<ver>\notes.md` and into memory note `rea-wsl-setup` the first time.
+From Git Bash (slug = lowercase game name with dashes, e.g. `tangle-fest`; every path is a Linux path):
 
-## 4. Read the logic
+```sh
+MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' wsl -d Ubuntu-24.04 -u root --exec bash \
+  /mnt/c/Users/$USERNAME/.claude/skills/game-ripper/scripts/ghidra_decomp.sh <slug> \
+  "/mnt/c/Claude/Asset Ripper/Games need ripped/_work/merged/lib/arm64-v8a/libil2cpp.so" \
+  "/mnt/c/Claude/Asset Ripper/Research/<Game> v<ver>/il2cpp-methods.tsv" \
+  "/mnt/c/Claude/Asset Ripper/Research/<Game> v<ver>/decomp/<topic>.c" \
+  [--callers|--both] 'BoardRules\$\$' 'LevelData\$\$get_' 0x6496894
+```
 
-- Decompile with `procedure_pseudo_code` (one method) or `batch_decompile` (a whole class's RVAs). Then rename calls offline: save the pseudocode and run `python -I scripts\il2cpp_symbols.py annotate <tsv> <base hex> < in.c > out.c`. REA renames (`set_address_name`) block snapshot saves, so names stay in the text only.
-- Who triggers it: `procedure_callers` / `xrefs` on the address, then map callers back through the TSV.
-- Follow each "Chưa biết" item from its entry method to the value it produces. A formula counts as found when you can write it with its real constants and the method + address it came from.
-- Badge: **Từ code**, citing `Type$$Method @ address`. A value still read from remote config at runtime stays in "Chưa biết".
+- `--exec` is required: plain `wsl ... bash` re-joins the arguments through a shell and breaks regexes with `$`, `(`, `|`.
+- Targets: `0xRVA`, or an extended regex on the TSV names (a whole class: `'Type\$\$'`). Up to 300 per call. Create the `decomp\` folder first.
+- `<so>` may be `-` once `/root/targets/<slug>/libil2cpp.so` exists (the script copies it there, so deleting `_work` is safe).
+- Output per method: the C# name, RVA, address and size, the pseudocode with direct callees already named from the TSV, then `// const` lines giving the value behind each `DAT_`/`UNK_` global (i32, f32, i64, f64). Constants in `.rodata` are the formula numbers (read the f32 for float fields); `writable` ones are runtime state.
+- `--callers` lists direct `BL`/`B` call sites of each target, named by the nearest TSV method at or before the call site (arm64 only). Virtual, interface, delegate and coroutine (`MoveNext`) calls go through tables and are not found; the name can belong to a neighbouring compiler-generated method that the TSV lacks.
+- 32-bit `armeabi-v7a` only: decompiling still works; `--callers` does not.
+- Failure → `/root/targets/<slug>/headless.log`.
 
-## 5. Close
+## 3. Read the logic
 
-`close_binary` when done. Snapshot + `.so` stay in `/root/targets/<slug>/` (hundreds of MB to a few GB); offer the user deletion with `wsl -d Ubuntu-24.04 -u root rm -rf /root/targets/<slug>`.
+- Follow each "Chưa biết" item from its entry method to the value it produces: decompile the entry, then the callees it names, then `--callers` to see who triggers it. A formula counts as found when you can write it with its real constants and the method + RVA it came from.
+- Cross-check one value against data (a ScriptableObject or level asset) before trusting a chain of reads.
+- Badge: **Từ code**, citing `Type$$Method @ RVA`. A value still read from remote config at runtime stays in "Chưa biết".
+
+## 4. When the quick path is not enough (rare)
+
+Without auto-analysis, Ghidra has no global cross-references, no virtual-call resolution and little type propagation. If you need data xrefs ("who reads this global or field everywhere"), a full analysis is needed: `scripts/ghidra_snapshot.sh` runs REA's 1–2 h analysis in the user's own terminal (launched from Claude Code it gets reaped under host memory pressure), then the `rea` MCP tools work on `/root/targets/<slug>/libil2cpp.rea-snapshot` (there, Ghidra address = file offset + 0x104000 on the builds seen so far; check one getter). Most rips never need this.
+
+## 5. Clean up
+
+`/root/targets/<slug>/` holds the `.so` copy and the Ghidra project (a few hundred MB). Offer deletion: `wsl -d Ubuntu-24.04 -u root rm -rf /root/targets/<slug>`.

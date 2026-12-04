@@ -1,6 +1,6 @@
 ---
 name: game-ripper
-description: Rip a mobile Unity game (APK/XAPK) in C:\Claude\Asset Ripper — extract sounds (SFX/Music) by default, or do a full teardown of game logic, mechanics, configs and levels into an Artifact, decompiling IL2CPP method bodies with REA when formulas are needed. Also finds and downloads the APK by game name. Use when the user says "đục/rip game", gives a game name or APK, or asks for sounds, logic, formulas, mechanics or levels from a game.
+description: Rip a mobile Unity game (APK/XAPK) in C:\Claude\Asset Ripper — extract sounds (SFX/Music) by default, or do a full teardown of game logic, mechanics, configs and levels into an Artifact, decompiling IL2CPP method bodies with headless Ghidra when formulas are needed. Also finds and downloads the APK by game name. Use when the user says "đục/rip game", gives a game name or APK, or asks for sounds, logic, formulas, mechanics or levels from a game.
 ---
 
 # Game Ripper
@@ -9,8 +9,8 @@ Root: `C:\Claude\Asset Ripper\`. Tools already installed there:
 - `AssetRipper\AssetRipper.GUI.Free.exe` (2.0.0) — run `--headless --port 5123`; API `POST /LoadFolder` (form field `Path`), `/Export/PrimaryContent`, `/Export/UnityProject`, `/Reset`.
 - `Tools\Cpp2IL.exe` — IL2CPP structure dump.
 - `Tools\venv` — Python with UnityPy + pyyaml (create via `scripts\setup.ps1`, prints the python path).
-- REA MCP (`rea`) + Ghidra in WSL `Ubuntu-24.04` — decompiles IL2CPP method bodies. Recipe: [references/code-deep-dive.md](references/code-deep-dive.md).
-- Scripts in this skill's `scripts\`: `merge_xapk.py`, `extract_audio.py`, `il2cpp_strings.py`, `unity_yaml.py`, `il2cpp_symbols.py` (RVA → C# name map), `ghidra_snapshot.sh` (runs in WSL).
+- Ghidra 12.1.4 in WSL `Ubuntu-24.04` — decompiles IL2CPP method bodies in seconds through `scripts/ghidra_decomp.sh`, no MCP. Recipe: [references/code-deep-dive.md](references/code-deep-dive.md).
+- Scripts in this skill's `scripts\`: `merge_xapk.py`, `extract_audio.py`, `il2cpp_strings.py`, `unity_yaml.py`, `il2cpp_symbols.py` (RVA → C# name map), `ghidra_decomp.sh` + `Il2cppDecomp.java` (WSL: decompile, callers, constants), `ghidra_snapshot.sh` (optional REA full analysis).
 
 ## Modes
 Pick from the request. **Sound** is the default and always done. **Teardown** (logic, mechanics, levels, configs) only when asked ("logic", "mechanics", "chi tiết", "công thức"), and it also includes the sound. Teardown on an IL2CPP build includes the **code deep-dive** whenever a rule needs a method body (formula, reward, difficulty, ad timing).
@@ -32,24 +32,32 @@ Pick from the request. **Sound** is the default and always done. **Teardown** (l
 6. Report: clip counts per folder and where saved.
 
 ## 3. Teardown (only when asked)
-0. IL2CPP build (`lib\<abi>\libil2cpp.so` + `global-metadata.dat`; prefer `arm64-v8a` when present) → check the REA snapshot now and, if missing, hand the user the snapshot command (code-deep-dive §1) before anything else; it runs 1–2 h in parallel with steps 1–4.
 1. AssetRipper `/Export/UnityProject` on the merged folder → ScriptableObjects, level assets, configs with real values (use `scripts\unity_yaml.py`: `load()` + `ints()`; Unity stores `List<int>` as hex little-endian strings like `000000000500000013000000` = [0,5,19]).
-2. Code, if the build is IL2CPP (`libil2cpp.so` + `global-metadata.dat`): 
-   Cpp2IL with `--use-processor attributeinjector` (command in code-deep-dive §2), then build `il2cpp-methods.tsv`. This gives structure (classes, fields, enums, consts, signatures, RVAs), never bodies. Mono builds: decompile `Assembly-CSharp.dll` instead and skip REA.
+2. Code, if the build is IL2CPP (`lib\<abi>\libil2cpp.so` + `global-metadata.dat`; prefer `arm64-v8a` when present):
+   Cpp2IL with `--use-processor attributeinjector` (command in code-deep-dive §1), then build `il2cpp-methods.tsv`. This gives structure (classes, fields, enums, consts, signatures, RVAs), never bodies. Mono builds: decompile `Assembly-CSharp.dll` instead and skip Ghidra.
 3. Strings: `python -I scripts\il2cpp_strings.py global-metadata.dat strings.txt` — log messages and keys often state the rules outright.
 4. Analyze: parse all levels/configs into JSON and compute progression (difficulty curve, first level each mechanic appears, counts). Validate each hypothesis against data before writing it down.
-4b. Code deep-dive (IL2CPP, once the snapshot exists): for every open rule that data and strings can't settle, decompile the responsible methods per [references/code-deep-dive.md](references/code-deep-dive.md) §3–5. If the snapshot isn't ready yet, publish with those items in "Chưa biết" marked "chờ snapshot" and fill them in a republish.
+4b. Code deep-dive (IL2CPP): for every open rule that data and strings can't settle, decompile the responsible methods with `ghidra_decomp.sh` per [references/code-deep-dive.md](references/code-deep-dive.md) §2–3 (whole class per call, `--both` for callers; the `// const` lines give the real numbers). Keep the `.c` files in `Research\<Game> v<ver>\decomp\`.
 5. Output: a single HTML Artifact (load the `artifact-design` skill first). Every claim carries one badge: **Đo được** (read directly from data), **Từ code** (class/const/log string), **Suy luận** (inferred). End with a "Chưa biết" section: remote-config values, ad frequency, formulas hidden in method bodies — with how to fill each gap. Artifacts are private until the user shares.
 6. Keep a compact `Research\<Game> v<ver>\` (code dump, key configs, levels JSON, strings; a few MB). Mention the user can delete it.
 
 ## 4. Finish (always)
 - Rename the source to `done - <Game> v<version>.xapk` (version from manifest `version_name`).
 - Delete `Games need ripped\_work`. If deletion is blocked, a shell's cwd is inside it: `cd` out first, then `Remove-Item -Recurse -Force`. Verify with `Test-Path`.
-- Stop any headless AssetRipper process you started; `close_binary` any REA session.
+- Stop any headless AssetRipper process you started (and `close_binary` if the optional REA path was used). Offer deleting `/root/targets/<slug>` in WSL.
 - Don't touch loose files in the root (user's own `.ogg` files).
 - Reply in Vietnamese: counts, folder paths, artifact link (if any), and honest limits.
 
 ## When stuck (do this on your own, don't wait for the user)
+Check [references/fixes.md](references/fixes.md) first (YooAsset XOR/offset, Cocos names, AssetRipper 415).
+Not Unity, or code outside IL2CPP (Flutter `libapp.so`, React Native `index.android.bundle`/Hermes, Cocos/JS bundles, a native `.so` plugin, a Mono DLL) → load the `leanrea` skill and use its router row for that target; its rules (copy first, batch probes, slice don't `cat`, seen/inferred/unknown) apply here too.
+Install tools only when a rip is blocked on them, never up front. Name the tool, why it's needed and its size, ask the user, then install with the source in the `leanrea` skill's Install section:
+- Need Java-side APK data (ad/Firebase SDK setup, decoded `AndroidManifest.xml`, `res/xml`) → `jadx` + `apktool` (JDK 21 present).
+- Unity **Mono** build where AssetRipper's DLL export isn't enough → `ilspycmd` (`dotnet tool install -g ilspycmd`).
+- Flutter game (`libflutter.so` + `libapp.so`) → `blutter`. React Native (`libhermes.so`, `index.android.bundle`) → `pip install hermes-dec`.
+- Archive that Python `zipfile` can't open (7z, split RAR, odd installer) → `7zip.7zip`.
+- Not needed for game rips: LLVM, radare2, Go, cargo-audit, sigcheck, DIE, lessmsi, innounp, Procmon, x64dbg (Ghidra in WSL already covers native code).
+After installing, add a one-line "symptom → tool" to `references/fixes.md`.
 If a step fails twice with different approaches, or a tool errors on an unfamiliar format/engine/version (e.g. AssetRipper "Unsupported file generation", encrypted `global-metadata.dat`, FMOD/Wwise banks, non-Unity engine), stop guessing and consult Awesome-REA before trying a third time:
 - Search `https://awesomerea.org/api/` (JSON) or `gh api repos/reacher-z/Awesome-REA/contents/...`, or the site search, by engine, Unity version or the exact error text. Prefer the Game section's cases over tool lists. Don't clone the repo and don't load `llms-full.txt` whole (too big).
 - Check a candidate tool is still maintained (recent commits) and its licence before installing; download into its own new folder, not next to the scripts.

@@ -21,3 +21,4 @@
 
 ## WSL down
 - `wsl` → "Virtual Machine Platform is not enabled" / `HCS_E_SERVICE_NOT_AVAILABLE` (seen 2026-12-09): Ghidra and the REA snapshot are unreachable. Use Zword for arm64 code ([zword.md](zword.md)); the user fixes WSL in an admin PowerShell with `dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart`, then reboots (CPU virtualisation must be on in BIOS). Older fallback without Zword: the Python disassembler in "Cheat/dev-tool APK rip" above.
+- First `wsl` after re-enabling it hangs with no output (several `wsl.exe` waiting, `vmmem` up): run `wsl --shutdown`, then start ONE `wsl -d Ubuntu-24.04 -- echo ok`; it answered at once (2026-12-09). Ghidra path checked after: Colony Flow CheckLose in 8 s.

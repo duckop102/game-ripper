@@ -39,4 +39,4 @@ The SID is the Claude desktop app's own sandbox container: without it every call
 
 ## Clean up
 
-The store (`%LOCALAPPDATA%\zword\store`) grows by the `.so` size per game; delete a game's binary with the store folder when the rip is done, or the whole folder. `Tools\zword-src\` (about 1.2 GB with build output) is only needed to rebuild: `cargo +stable build --release --locked --bin zword --bin zword-mcp` (8 min; `+stable` skips downloading the pinned 1.98.1 toolchain).
+The store (`%LOCALAPPDATA%\zword\store`) grows by the `.so` size per game; delete a game's binary with the store folder when the rip is done, or the whole folder. To rebuild or upgrade (no prebuilt release exists yet): `git clone --depth 1 --branch <tag> https://github.com/sai2fast/zword.git` into a new folder, `cargo +stable build --release --locked --bin zword --bin zword-mcp` (8 min, 1.2 GB with build output; `+stable` skips downloading the pinned toolchain), copy the two `.exe` from `target\release\` to `Tools\zword\`, then delete the clone.

@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org): MAJOR = breaking change (renamed steps or scripts, changed inputs, dropped tool version), MINOR = new capability, recipe or script, PATCH = small fixes. Learning-only commits are not released.
 
+## v1.3.0 — 2026-12-09
+
+- 🪟 **Zword fallback** (`references/zword.md`): when WSL is down, [Zword](https://github.com/sai2fast/zword) 0.2.0 decompiles arm64 `libil2cpp.so` natively on Windows (first call ~4.5 s, ~0.75 s per method) and finds callers, tail jumps included.
+- 🏷 `scripts/tsv2zword.py` loads `il2cpp-methods.tsv` as Zword names (~160k in ~25 s), following its naming rules.
+- ⚖️ Ghidra stays the formula reader: Zword drops float literals and cannot decode stripped ARM32 builds; those rules stay in "Chưa biết" until WSL works.
+- 🩹 Fix notes: Cpp2IL false metareg, Ghidra unreachable-block ctor, cheat-APK signing and PairIP, LDPlayer ADB, column-major level pixel ids, WSL "Virtual Machine Platform" error.
+
 ## v1.2.0 — 2026-12-05
 
 - ⚡ **Quick decompile, no MCP**: `ghidra_decomp.sh` + `Il2cppDecomp.java` drive Ghidra headless in WSL directly (idea from [leanrea](https://github.com/aicodeking/leanrea)). No auto-analysis and no 1–2 h snapshot: first call ~45 s, later calls ~5 s. Targets by RVA or by regex on the method map; RVA → address through the ELF headers, so no image-base guessing.

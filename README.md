@@ -5,7 +5,7 @@
 <br/>
 
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-skill-e8481c?style=flat-square)
-![Version](https://img.shields.io/badge/release-v1.2.0-161616?style=flat-square)
+![Version](https://img.shields.io/badge/release-v1.3.0-161616?style=flat-square)
 ![Platform](https://img.shields.io/badge/Windows-%2B%20WSL2-161616?style=flat-square)
 ![Engine](https://img.shields.io/badge/Unity-Mono%20%7C%20IL2CPP-161616?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-UnityPy-161616?style=flat-square)

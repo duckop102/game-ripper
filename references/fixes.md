@@ -18,3 +18,6 @@
 ## Colony Flow (và clone cùng engine): level pixel ids là COLUMN-MAJOR
 - CubeDataIds / pixel ids trong level JSON ánh xạ `cid = x*SizeY + y` (column-major), KHÔNG phải row-major `y*SizeX+x`. Render row-major làm ảnh bị shear chéo ở các level không vuông (level vuông thì chỉ bị transpose, nhìn như xoay 90°).
 - Giải mã đúng: `x = cid // SizeY`, `y = cid % SizeY`, lưới rộng SizeX cao SizeY, y hướng xuống, KHÔNG cần lật. Kiểm nhanh bằng "coherence" (tỉ lệ 4-neighbor cùng màu): convention đúng cho điểm cao hơn hẳn ở level không vuông.
+
+## WSL down
+- `wsl` → "Virtual Machine Platform is not enabled" / `HCS_E_SERVICE_NOT_AVAILABLE` (seen 2026-12-09): Ghidra and the REA snapshot are unreachable. Use Zword for arm64 code ([zword.md](zword.md)); the user fixes WSL in an admin PowerShell with `dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart`, then reboots (CPU virtualisation must be on in BIOS). Older fallback without Zword: the Python disassembler in "Cheat/dev-tool APK rip" above.

@@ -10,7 +10,8 @@ Root: `C:\Claude\Asset Ripper\`. Tools already installed there:
 - `Tools\Cpp2IL.exe` — IL2CPP structure dump.
 - `Tools\venv` — Python with UnityPy + pyyaml (create via `scripts\setup.ps1`, prints the python path).
 - Ghidra 12.1.4 in WSL `Ubuntu-24.04` — decompiles IL2CPP method bodies in seconds through `scripts/ghidra_decomp.sh`, no MCP. Recipe: [references/code-deep-dive.md](references/code-deep-dive.md).
-- Scripts in this skill's `scripts\`: `merge_xapk.py`, `extract_audio.py`, `il2cpp_strings.py`, `unity_yaml.py`, `il2cpp_symbols.py` (RVA → C# name map), `ghidra_decomp.sh` + `Il2cppDecomp.java` (WSL: decompile, callers, constants), `ghidra_snapshot.sh` (optional REA full analysis).
+- `Tools\zword\zword.exe` (0.2.0) — Windows-native fallback when WSL is down: arm64 control flow, callers, integer constants; not float formulas or ARM32. Recipe: [references/zword.md](references/zword.md).
+- Scripts in this skill's `scripts\`: `merge_xapk.py`, `extract_audio.py`, `il2cpp_strings.py`, `unity_yaml.py`, `il2cpp_symbols.py` (RVA → C# name map), `ghidra_decomp.sh` + `Il2cppDecomp.java` (WSL: decompile, callers, constants), `ghidra_snapshot.sh` (optional REA full analysis), `tsv2zword.py` (method map → Zword names).
 
 ## Modes
 Pick from the request. **Sound** is the default and always done. **Teardown** (logic, mechanics, levels, configs) only when asked ("logic", "mechanics", "chi tiết", "công thức"), and it also includes the sound. Teardown on an IL2CPP build includes the **code deep-dive** whenever a rule needs a method body (formula, reward, difficulty, ad timing).
@@ -37,7 +38,7 @@ Pick from the request. **Sound** is the default and always done. **Teardown** (l
    Cpp2IL with `--use-processor attributeinjector` (command in code-deep-dive §1), then build `il2cpp-methods.tsv`. This gives structure (classes, fields, enums, consts, signatures, RVAs), never bodies. Mono builds: decompile `Assembly-CSharp.dll` instead and skip Ghidra.
 3. Strings: `python -I scripts\il2cpp_strings.py global-metadata.dat strings.txt` — log messages and keys often state the rules outright.
 4. Analyze: parse all levels/configs into JSON and compute progression (difficulty curve, first level each mechanic appears, counts). Validate each hypothesis against data before writing it down.
-4b. Code deep-dive (IL2CPP): for every open rule that data and strings can't settle, decompile the responsible methods with `ghidra_decomp.sh` per [references/code-deep-dive.md](references/code-deep-dive.md) §2–3 (whole class per call, `--both` for callers; the `// const` lines give the real numbers). Keep the `.c` files in `Research\<Game> v<ver>\decomp\`.
+4b. Code deep-dive (IL2CPP): for every open rule that data and strings can't settle, decompile the responsible methods with `ghidra_decomp.sh` per [references/code-deep-dive.md](references/code-deep-dive.md) §2–3 (whole class per call, `--both` for callers; the `// const` lines give the real numbers). Keep the `.c` files in `Research\<Game> v<ver>\decomp\`. WSL down → Zword per [references/zword.md](references/zword.md) for everything except float formulas and ARM32-only builds; those stay in "Chưa biết" with "cần Ghidra (WSL)" until WSL works.
 5. Output: a single HTML Artifact (load the `artifact-design` skill first). Every claim carries one badge: **Đo được** (read directly from data), **Từ code** (class/const/log string), **Suy luận** (inferred). End with a "Chưa biết" section: remote-config values, ad frequency, formulas hidden in method bodies — with how to fill each gap. Artifacts are private until the user shares.
 6. Keep a compact `Research\<Game> v<ver>\` (code dump, key configs, levels JSON, strings; a few MB). Mention the user can delete it.
 

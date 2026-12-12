@@ -161,5 +161,5 @@ This is a research and learning tool. Game assets, code and audio belong to thei
 
 <div align="center">
 <br/>
-<sub>Built for <a href="https://claude.com/claude-code">Claude Code</a> · Banner: original generated pixel art; title in <a href="https://fonts.google.com/specimen/Silkscreen">Silkscreen</a> (OFL)</sub>
+<sub>Built for <a href="https://claude.com/claude-code">Claude Code</a> · Banner: original generated pixel art; text in <a href="https://fonts.google.com/specimen/Workbench">Workbench</a> (OFL)</sub>
 </div>

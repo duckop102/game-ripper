@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.jpg" alt="Game Ripper" width="100%"/>
+<img src="assets/banner.gif" alt="Game Ripper: a rainy pixel-art cyberpunk street with flickering neon signs, under the title and the line: sounds, levels and formulas, pulled out of Unity builds" width="100%"/>
 
 <br/>
 
@@ -134,7 +134,7 @@ game-ripper/
 │   ├── ghidra_snapshot.sh      # optional full analysis for REA (WSL)
 │   └── setup.ps1               # one-time Python venv
 ├── assets/
-│   └── banner.jpg
+│   └── banner.gif
 └── CHANGELOG.md
 ```
 
@@ -161,5 +161,5 @@ This is a research and learning tool. Game assets, code and audio belong to thei
 
 <div align="center">
 <br/>
-<sub>Built for <a href="https://claude.com/claude-code">Claude Code</a> · Banner photo by <a href="https://unsplash.com/@neeqolah">Neeqolah Creative Works</a> on <a href="https://unsplash.com/photos/a-computer-generated-image-of-a-sun-setting-in-the-distance-Tn5gnXGI3hI">Unsplash</a></sub>
+<sub>Built for <a href="https://claude.com/claude-code">Claude Code</a> · Banner art: <a href="https://opengameart.org/content/cyberpunk-street-environment">Cyberpunk Street</a> by ansimuz (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), with rain and neon animation added; title in <a href="https://fonts.google.com/specimen/Silkscreen">Silkscreen</a> (OFL)</sub>
 </div>

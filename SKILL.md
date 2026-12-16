@@ -39,7 +39,8 @@ Pick from the request. **Sound** is the default and always done. **Teardown** (l
 3. Strings: `python -I scripts\il2cpp_strings.py global-metadata.dat strings.txt` — log messages and keys often state the rules outright.
 4. Analyze: parse all levels/configs into JSON and compute progression (difficulty curve, first level each mechanic appears, counts). Validate each hypothesis against data before writing it down.
 4b. Code deep-dive (IL2CPP): for every open rule that data and strings can't settle, decompile the responsible methods with `ghidra_decomp.sh` per [references/code-deep-dive.md](references/code-deep-dive.md) §2–3 (whole class per call, `--both` for callers; the `// const` lines give the real numbers). Keep the `.c` files in `Research\<Game> v<ver>\decomp\`. WSL down → Zword per [references/zword.md](references/zword.md) for everything except float formulas and ARM32-only builds; those stay in "Chưa biết" with "cần Ghidra (WSL)" until WSL works.
-5. Output: a single HTML Artifact (load the `artifact-design` skill first). Every claim carries one badge: **Đo được** (read directly from data), **Từ code** (class/const/log string), **Suy luận** (inferred). End with a "Chưa biết" section: remote-config values, ad frequency, formulas hidden in method bodies — with how to fill each gap. Artifacts are private until the user shares.
+5. Output: a single HTML Artifact (load the `artifact-design` skill first). Every claim carries one badge: **Đo được** (read directly from data), **Từ code** (class/const/log string), **Lúc chạy** (from the running game via ld-lab), **Suy luận** (inferred). End with a "Chưa biết" section: remote-config values, ad frequency, formulas hidden in method bodies — with how to fill each gap. Artifacts are private until the user shares.
+   - **Runtime gaps → ld-lab.** A "Chưa biết" item that needs the game *running* — encrypted `global-metadata.dat`, remote-config/Firebase values, ad frequency, asset-download URLs, PlayerPrefs/saves, or a hidden dev menu to exercise — is fillable: load the `ld-lab` skill and run it in the rooted LDPlayer sandbox, then re-badge the resolved items **Lúc chạy**. A value only a live C# hook could read stays "Chưa biết — cần máy ARM thật" (houdini blocks C# hooking on the emulator).
 6. Keep a compact `Research\<Game> v<ver>\` (code dump, key configs, levels JSON, strings; a few MB). Mention the user can delete it.
 
 ## 4. Finish (always)
@@ -48,6 +49,14 @@ Pick from the request. **Sound** is the default and always done. **Teardown** (l
 - Stop any headless AssetRipper process you started (and `close_binary` if the optional REA path was used). Offer deleting `/root/targets/<slug>` in WSL.
 - Don't touch loose files in the root (user's own `.ogg` files).
 - Reply in Vietnamese: counts, folder paths, artifact link (if any), and honest limits.
+
+## Suggest a stronger tool/skill (do this unprompted)
+When a rip is blocked, or a "Chưa biết" item could be filled by a capability this skill
+doesn't have, end the report with a short **Gợi ý thêm skill/tool** section: name the
+skill or tool, why it helps this game, and its size. Look in three places, in order:
+installed skills (the session's skill list — e.g. `ld-lab` for runtime, `leanrea` for
+non-Unity code), the skill catalog (`SearchSkills`), then Awesome-REA for a tool. Only
+install after the user agrees.
 
 ## When stuck (do this on your own, don't wait for the user)
 Check [references/fixes.md](references/fixes.md) first (YooAsset XOR/offset, Cocos names, AssetRipper 415).

@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org): MAJOR = breaking change (renamed steps or scripts, changed inputs, dropped tool version), MINOR = new capability, recipe or script, PATCH = small fixes. Learning-only commits are not released.
 
+## v1.4.0 — 2026-12-21
+
+- 🧬 **Typed pseudocode**: `ghidra_types.sh` runs [Il2CppInspectorRedux](https://github.com/LukeFZ/Il2CppInspectorRedux) 2026.2 (metadata v29–v39+) and applies its names and C types to a separate Ghidra project; `ParseIl2cppHeader.java` imports the header headless. `ghidra_decomp.sh` uses it automatically: `5 < (this->target).layers` instead of `5 < *(int *)(param_1 + 0x44)`.
+- ⏱ One-time ~9 min per game (Tangle Fest, 116 MB `.so`); decompile calls on it take ~55 s instead of ~5 s. First use installs .NET 10, the Inspector CLI and PyGhidra under WSL `/opt`.
+- 🩹 `Il2cppDecomp.java` disassembles functions that were created with a 1-byte body, so sizes and callee naming stay right.
+- REA checked (7.2.0): its IL2CPP reader covers only metadata 24/27, so no upgrade.
+
 ## v1.3.0 — 2026-12-09
 
 - 🪟 **Zword fallback** (`references/zword.md`): when WSL is down, [Zword](https://github.com/sai2fast/zword) 0.2.0 decompiles arm64 `libil2cpp.so` natively on Windows (first call ~4.5 s, ~0.75 s per method) and finds callers, tail jumps included.

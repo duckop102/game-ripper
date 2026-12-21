@@ -34,12 +34,17 @@ public class Il2cppDecomp extends GhidraScript {
 		return e.getKey() == off ? e.getValue() : e.getValue() + "+0x" + Long.toHexString(off - e.getKey());
 	}
 
-	Function ensureFunction(Address a, String name) {
+	Function ensureFunction(Address a, String name) throws Exception {
 		Function f = getFunctionAt(a);
 		if (f == null) {
 			new DisassembleCommand(a, null, true).applyTo(currentProgram);
 			new CreateFunctionCmd(a).applyTo(currentProgram);
 			f = getFunctionAt(a);
+		}
+		else if (f.getBody().getNumAddresses() <= 1) {
+			// Functions created by Il2CppInspector's script have a 1-byte body until disassembled.
+			new DisassembleCommand(a, null, true).applyTo(currentProgram);
+			CreateFunctionCmd.fixupFunctionBody(currentProgram, f, monitor);
 		}
 		if (f != null && name != null && f.getName().startsWith("FUN_")) {
 			String n = name.replaceAll("[\\s<>,`'\"]", "_");

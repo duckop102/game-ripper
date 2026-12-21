@@ -32,9 +32,11 @@ echo "$n targets"; [[ $n -gt 0 ]] || exit 3
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 MAXMEM=${MAXMEM:-4G}
 G=$(ls -d /opt/ghidra_*_PUBLIC | sort -V | tail -1)
 here=$(cd "$(dirname "$0")" && pwd)
-if [[ -f $dir/proj/il2cpp.gpr ]]; then src_args=(-process libil2cpp.so); else src_args=(-import "$dir/libil2cpp.so"); fi
+proj=$dir/proj
+if [[ -f $dir/iir/typed/il2cpp.gpr ]]; then proj=$dir/iir/typed; echo "typed project (ghidra_types.sh)"; fi
+if [[ -f $proj/il2cpp.gpr ]]; then src_args=(-process libil2cpp.so); else src_args=(-import "$dir/libil2cpp.so"); fi
 start=$(date +%s)
-"$G/support/analyzeHeadless" "$dir/proj" il2cpp "${src_args[@]}" -noanalysis \
+"$G/support/analyzeHeadless" "$proj" il2cpp "${src_args[@]}" -noanalysis \
   -scriptPath "$here" -postScript Il2cppDecomp.java "$out" "$targets" "$tsv" "$mode" > "$dir/headless.log" 2>&1 || {
   echo "Ghidra failed, see $dir/headless.log"; tail -25 "$dir/headless.log"; exit 1; }
 grep -h 'Il2cppDecomp:' "$dir/headless.log" | tail -1

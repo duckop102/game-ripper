@@ -11,6 +11,23 @@ Cpp2IL with RVAs (about 20 s):
 then `python -I scripts\il2cpp_symbols.py build <scratch>\cpp2il\DiffableCs "Research\<Game> v<ver>\il2cpp-methods.tsv"`.
 Each row: `RVA<TAB>Namespace.Type$$Method<TAB>Assembly`. Cpp2IL's "RVA" is the file offset in the `.so`; the script maps it through the ELF load headers, so no image base is needed. Field offsets come from `[FieldOffset(Offset = "0x8")]` in the same DiffableCs file, which turns `*(param_1 + 8)` into `_service`.
 
+## 1b. Typed project (recommended for any real deep-dive)
+
+`scripts/ghidra_types.sh` runs [Il2CppInspectorRedux](https://github.com/LukeFZ/Il2CppInspectorRedux) 2026.2 (metadata v29–v39 and newer) and applies its names and C types to a separate Ghidra project. Afterwards `ghidra_decomp.sh` picks it up on its own and prints `5 < (this->target).layers` instead of `5 < *(int *)(param_1 + 0x44)`: field names, typed parameters (`IReadOnlyList<StrandPath> paths, float blockRadius`), C# signature comments, named methods. No Cpp2IL field-offset lookups by hand.
+
+```sh
+MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' wsl -d Ubuntu-24.04 -u root --exec bash \
+  /mnt/c/Users/$USERNAME/.claude/skills/game-ripper/scripts/ghidra_types.sh <slug> \
+  "/mnt/c/Claude/Asset Ripper/Games need ripped/_work/merged/lib/arm64-v8a/libil2cpp.so" \
+  "/mnt/c/Claude/Asset Ripper/Games need ripped/_work/merged/assets/bin/Data/Managed/Metadata/global-metadata.dat" [unity version]
+```
+
+- One-time per game, ~9 min on Tangle Fest (116 MB `.so`, metadata v39): Inspector 22 s, C header parse 2 min, naming 6.5 min. Run it with `run_in_background` right after the merge and do configs/levels meanwhile. It uses a 6 GB heap.
+- First use installs, into WSL `/opt`, the .NET 10 runtime (`/opt/dotnet`), the Inspector legacy CLI (`/opt/il2cppinspector`) and PyGhidra from Ghidra's own wheels (`/opt/pyghidra-venv`).
+- Decompile calls on the typed project take ~55 s instead of ~5 s (it carries ~400k types). Batch targets into fewer calls.
+- Encrypted or obfuscated `global-metadata.dat` → Inspector fails: get the decrypted file with `ld-lab`, or stay on the untyped project.
+- Without the typed project everything below still works, just with raw offsets.
+
 ## 2. Decompile
 
 From Git Bash (slug = lowercase game name with dashes, e.g. `tangle-fest`; every path is a Linux path):
@@ -44,4 +61,4 @@ Without auto-analysis, Ghidra has no global cross-references, no virtual-call re
 
 ## 5. Clean up
 
-`/root/targets/<slug>/` holds the `.so` copy and the Ghidra project (a few hundred MB). Offer deletion: `wsl -d Ubuntu-24.04 -u root rm -rf /root/targets/<slug>`.
+`/root/targets/<slug>/` holds the `.so` copy and the Ghidra projects (a few hundred MB; the typed one in `iir/` adds about 1 GB with `metadata.json` and the header). Offer deletion: `wsl -d Ubuntu-24.04 -u root rm -rf /root/targets/<slug>`.

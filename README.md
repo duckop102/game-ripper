@@ -5,7 +5,7 @@
 <br/>
 
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-skill-e8481c?style=flat-square)
-![Version](https://img.shields.io/badge/release-v1.3.0-161616?style=flat-square)
+![Version](https://img.shields.io/badge/release-v1.4.0-161616?style=flat-square)
 ![Platform](https://img.shields.io/badge/Windows-%2B%20WSL2-161616?style=flat-square)
 ![Engine](https://img.shields.io/badge/Unity-Mono%20%7C%20IL2CPP-161616?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-UnityPy-161616?style=flat-square)
@@ -84,6 +84,7 @@ The skill expects a working folder, `C:\Claude\Asset Ripper\` by default (edit t
 | [Cpp2IL](https://github.com/SamboyCoding/Cpp2IL) | IL2CPP class, field and enum structure | Teardown on IL2CPP |
 | Python venv with UnityPy and PyYAML | Fast audio extraction, YAML parsing | Always |
 | [Ghidra](https://github.com/NationalSecurityAgency/ghidra) 12 + JDK 21 inside WSL2 (no MCP needed) | Decompile method bodies, find callers, read constants | Formulas and rules from code |
+| [Il2CppInspectorRedux](https://github.com/LukeFZ/Il2CppInspectorRedux) + .NET 10 + PyGhidra in WSL (installed on first use) | Field names and types in the pseudocode | Readable formulas |
 
 Create the Python venv with the bundled script:
 
@@ -131,6 +132,8 @@ game-ripper/
 │   ├── il2cpp_symbols.py       # RVA → C# method name map
 │   ├── ghidra_decomp.sh        # quick headless Ghidra decompile (WSL)
 │   ├── Il2cppDecomp.java       # Ghidra script: RVA → pseudocode, callers, constants
+│   ├── ghidra_types.sh         # one-time typed project (Il2CppInspectorRedux names + types)
+│   ├── ParseIl2cppHeader.java  # headless C header import for it
 │   ├── ghidra_snapshot.sh      # optional full analysis for REA (WSL)
 │   └── setup.ps1               # one-time Python venv
 ├── assets/

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.gif" alt="Game Ripper: a pixel-art neon city across a bay at night, crescent moon and rain, under the title and the line: sounds, levels and formulas, pulled out of Unity builds" width="100%"/>
+<img src="assets/banner.gif" alt="Game Ripper: a pixel-art synthwave sunset, a striped sun setting between neon-rimmed mountains and two skylines that pump like an equalizer, over a neon grid running toward the viewer, under the title and the line: sounds, levels and formulas, pulled out of Unity builds" width="100%"/>
 
 <br/>
 
@@ -164,5 +164,5 @@ This is a research and learning tool. Game assets, code and audio belong to thei
 
 <div align="center">
 <br/>
-<sub>Built for <a href="https://claude.com/claude-code">Claude Code</a> · Banner: original generated pixel art; text in <a href="https://fonts.google.com/specimen/Workbench">Workbench</a> (OFL)</sub>
+<sub>Built for <a href="https://claude.com/claude-code">Claude Code</a> · Banner: original generated pixel art; text in <a href="https://fonts.google.com/specimen/Workbench">Workbench</a> and <a href="https://fonts.google.com/specimen/Jersey+10">Jersey 10</a> (OFL)</sub>
 </div>

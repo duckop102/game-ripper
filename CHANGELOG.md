@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org): MAJOR = breaking change (renamed steps or scripts, changed inputs, dropped tool version), MINOR = new capability, recipe or script, PATCH = small fixes. Learning-only commits are not released.
 
+## v1.5.0 — 2026-12-26
+
+- 🪟 **Zword 0.2.5** replaces 0.2.0: float formulas on arm64 are now readable without WSL (literals stay, as hex bits; checked against Ghidra on Tangle Fest), and `SetupCamera` no longer runs on into the next methods. Slower: ~2.3 s per short method instead of ~0.8 s.
+- 32-bit Unity builds still need Ghidra: Zword refuses images that mix ARM and Thumb code.
+- Upgrades now use the prebuilt, checksummed release instead of an 8 min source build.
+
 ## v1.4.0 — 2026-12-21
 
 - 🧬 **Typed pseudocode**: `ghidra_types.sh` runs [Il2CppInspectorRedux](https://github.com/LukeFZ/Il2CppInspectorRedux) 2026.2 (metadata v29–v39+) and applies its names and C types to a separate Ghidra project; `ParseIl2cppHeader.java` imports the header headless. `ghidra_decomp.sh` uses it automatically: `5 < (this->target).layers` instead of `5 < *(int *)(param_1 + 0x44)`.
